@@ -1,0 +1,64 @@
+name: AI Code Review Gate
+description: Deterministic review gate for AI-assisted pull-request diffs — secrets, missing tests, unauthenticated routes, diff risk.
+author: Manas Jena
+branding:
+  icon: git-pull-request
+  color: orange
+inputs:
+  diff:
+    description: Unified diff file to review (empty = git diff against base)
+    required: false
+    default: ""
+  base:
+    description: Git base ref, e.g. origin/main (empty = HEAD)
+    required: false
+    default: ""
+  fail-on:
+    description: "Fail the job if any finding is at least this severe: low, medium, high or critical"
+    required: false
+    default: "high"
+  min-score:
+    description: Fail the job if the score (0-100) is below this
+    required: false
+    default: "0"
+  format:
+    description: "Report format: table, json, markdown or html"
+    required: false
+    default: "table"
+  version:
+    description: ai-code-review-gate version to install from PyPI (empty = latest)
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install AI Code Review Gate
+      shell: bash
+      env:
+        ACRG_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$ACRG_VERSION" ]; then
+          pip install "ai-code-review-gate==$ACRG_VERSION"
+        else
+          pip install ai-code-review-gate
+        fi
+    - name: Review diff
+      shell: bash
+      env:
+        ACRG_DIFF: ${{ inputs.diff }}
+        ACRG_BASE: ${{ inputs.base }}
+        ACRG_FAIL_ON: ${{ inputs.fail-on }}
+        ACRG_MIN_SCORE: ${{ inputs.min-score }}
+        ACRG_FORMAT: ${{ inputs.format }}
+      run: |
+        args=(--fail-on "$ACRG_FAIL_ON" --min-score "$ACRG_MIN_SCORE" --format "$ACRG_FORMAT")
+        if [ -n "$ACRG_DIFF" ]; then
+          args+=(--diff "$ACRG_DIFF")
+        fi
+        if [ -n "$ACRG_BASE" ]; then
+          args+=(--base "$ACRG_BASE")
+        fi
+        review-gate "${args[@]}"

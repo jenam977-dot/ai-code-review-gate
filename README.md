@@ -4,6 +4,20 @@ AI writes code fast. Review is now the bottleneck — and AI diffs fail in predi
 
 **Review Gate is a deterministic, zero-dependency, no-LLM, no-API-key gate** that reads a unified diff and answers: *can a human review this safely, and what must they check first?*
 
+As a GitHub Action:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: jenam977-dot/ai-code-review-gate@v0.2.0
+  with:
+    base: origin/main
+    fail-on: high
+```
+
+Or directly:
+
 ```bash
 pip install ai-code-review-gate
 review-gate --base origin/main
