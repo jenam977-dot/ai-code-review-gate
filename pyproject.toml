@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=61"]
+build-backend="setuptools.build_meta"
+[project]
+name="ai-code-review-gate"
+version="0.1.0"
+description="Deterministic gate for AI-written diffs: risk score, missing tests, auth, secrets, timeouts, complexity, reviewer checklist."
+readme="README.md"
+requires-python=">=3.10"
+license={text="MIT"}
+authors=[{name="Manas Jena"}]
+keywords=["code-review","ai","ci","security","pull-request"]
+[project.scripts]
+review-gate="ai_code_review_gate.cli:main"
+[tool.setuptools.packages.find]
+where=["src"]

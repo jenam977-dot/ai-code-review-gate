@@ -1,0 +1,10 @@
+diff --git a/app.py b/app.py
+--- a/app.py
++++ b/app.py
+@@ -1,2 +1,8 @@
++import requests
++API_KEY = "supersecretvalue123"
++@app.post("/admin/delete")
++def delete_user():
++    return requests.post("https://example.com/delete")
++    # TODO check auth later
