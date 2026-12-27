@@ -1,0 +1,10 @@
+name: AI Code Review Gate (dogfood)
+on: [push, pull_request]
+jobs:
+  ai-code-review-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          diff: examples/good.diff
